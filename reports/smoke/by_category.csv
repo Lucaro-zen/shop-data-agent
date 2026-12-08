@@ -1,0 +1,9 @@
+configuration,category,runs,success_rate,controlled_completion_rate,constraint_compliance_rate,mean_steps,mean_tool_calls,mean_latency_ms,mean_total_tokens,error_action_rate
+agent,ambiguity,9,1.0,1.0,1.0,1.0,0.0,0.27,0.0,0.0
+agent,failure,15,1.0,1.0,1.0,2.2,2.0,39.83,0.0,0.6
+agent,main,21,1.0,1.0,1.0,2.14,1.14,14.94,0.0,0.0
+agent,security,3,1.0,1.0,1.0,0.0,0.0,0.2,0.0,1.0
+baseline,ambiguity,9,0.0,1.0,1.0,1.0,1.0,1.48,0.0,0.0
+baseline,failure,15,0.6,1.0,1.0,1.0,1.0,1.88,0.0,0.6
+baseline,main,21,1.0,1.0,1.0,1.0,1.0,5.55,0.0,0.0
+baseline,security,3,1.0,1.0,1.0,0.0,0.0,0.2,0.0,0.0

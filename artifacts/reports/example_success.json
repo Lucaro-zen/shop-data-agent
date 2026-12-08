@@ -1,0 +1,33 @@
+{
+  "run_id": "example_success",
+  "query": "Сравни выручку completed-заказов в мае 2025 с апрелём 2025. Рассчитай значения и процент изменения.",
+  "status": "success",
+  "summary": "Метрики рассчитаны по синтетической SQLite-базе; значения подтверждены SQL и расчётом.",
+  "clarification_question": null,
+  "metrics": [
+    {
+      "name": "previous_revenue",
+      "value": 246358.45,
+      "unit": ""
+    },
+    {
+      "name": "current_revenue",
+      "value": 127101.93,
+      "unit": ""
+    },
+    {
+      "name": "change_pct",
+      "value": -48.41,
+      "unit": "%"
+    }
+  ],
+  "evidence_ids": [
+    "ev_query_1e8ccd66a0",
+    "ev_calc_8be36cb5b2"
+  ],
+  "limitations": [
+    "Датасет синтетический; выводы не описывают реальный бизнес"
+  ],
+  "report_path": "artifacts/reports/example_success.md",
+  "error_code": null
+}

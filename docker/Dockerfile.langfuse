@@ -1,0 +1,18 @@
+FROM python:3.12.12-slim-bookworm@sha256:593bd06efe90efa80dc4eee3948be7c0fde4134606dd40d8dd8dbcade98e669c
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    TELEMETRY_ENABLED=false \
+    DO_NOT_TRACK=1
+
+WORKDIR /srv
+COPY docker/requirements-langfuse-lite.txt docker/requirements-langfuse-lite.lock ./
+RUN python -m pip install --no-deps -r requirements-langfuse-lite.lock \
+    && groupadd --system langfuse && useradd --system --gid langfuse langfuse \
+    && mkdir -p /data && chown -R langfuse:langfuse /data
+
+USER langfuse
+EXPOSE 3000
+CMD ["python", "-m", "langfuse_lite", "serve", "--host", "0.0.0.0", "--port", "3000", "--db", "/data/lite.db"]

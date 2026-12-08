@@ -1,0 +1,162 @@
+name: shop-data-agent
+
+x-app-image: &app-image
+  build:
+    context: ..
+    dockerfile: docker/Dockerfile.app
+  working_dir: /app
+  networks: [shop-net]
+  volumes:
+    - agent_artifacts:/app/artifacts
+    - evaluation_reports:/app/reports
+  security_opt:
+    - no-new-privileges:true
+  cap_drop: [ALL]
+
+x-llm-environment: &llm-environment
+  OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+  OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+  OPENAI_BASE_URL: ${OPENAI_BASE_URL:-}
+  OPENAI_RESPONSE_FORMAT: ${OPENAI_RESPONSE_FORMAT:-json_object}
+  OPENAI_MAX_RETRIES: ${OPENAI_MAX_RETRIES:-0}
+  OPENAI_REQUEST_TIMEOUT_S: ${OPENAI_REQUEST_TIMEOUT_S:-30}
+  LANGFUSE_ENABLED: ${LANGFUSE_ENABLED:-true}
+  LANGFUSE_BASE_URL: http://langfuse-lite:3000
+  LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-pk-lf-local}
+  LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-sk-lf-local}
+  TELEMETRY_ENABLED: "false"
+  DO_NOT_TRACK: "1"
+
+services:
+  postgres:
+    image: postgres:16.11-alpine3.22@sha256:4ddcf75a487ff3793dcb8bd5e085304c4b03b99cd7f5fc93f7961ba19e25af08
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-shop_data}
+      POSTGRES_USER: ${POSTGRES_USER:-shop_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in docker/.env}
+    ports:
+      # Только для локального просмотра БД; для LAN клиентов порт не публикуется.
+      - "127.0.0.1:${POSTGRES_EXTERNAL_PORT:-5433}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    networks: [shop-net]
+
+  db-init:
+    <<: *app-image
+    restart: "no"
+    command: ["python", "-m", "shop_agent.cli", "init-db"]
+    environment:
+      DB_BACKEND: postgresql
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_NAME: ${POSTGRES_DB:-shop_data}
+      DB_USER: ${POSTGRES_USER:-shop_admin}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in docker/.env}
+      POSTGRES_READER_USER: ${POSTGRES_READER_USER:-shop_reader}
+      POSTGRES_READER_PASSWORD: ${POSTGRES_READER_PASSWORD:?Set POSTGRES_READER_PASSWORD in docker/.env}
+      DATASET_SEED: ${DATASET_SEED:-42}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  langfuse-lite:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.langfuse
+    restart: unless-stopped
+    environment:
+      TELEMETRY_ENABLED: "false"
+      DO_NOT_TRACK: "1"
+      LANGFUSE_LITE_DB: /data/lite.db
+    ports:
+      # У Lite нет аутентификации, поэтому наружу доступен только на loopback сервера.
+      - "127.0.0.1:${LANGFUSE_PORT:-3000}:3000"
+    volumes:
+      - langfuse_data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3000/api/public/health', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    networks: [shop-net]
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+
+  gradio:
+    <<: *app-image
+    restart: unless-stopped
+    init: true
+    command: ["python", "-m", "shop_agent.ui"]
+    environment:
+      <<: *llm-environment
+      DB_BACKEND: postgresql
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_NAME: ${POSTGRES_DB:-shop_data}
+      DB_USER: ${POSTGRES_READER_USER:-shop_reader}
+      DB_PASSWORD: ${POSTGRES_READER_PASSWORD:?Set POSTGRES_READER_PASSWORD in docker/.env}
+      AGENT_MODE: ${AGENT_MODE:-openai}
+      AGENT_MAX_STEPS: ${AGENT_MAX_STEPS:-12}
+      OFFLINE_SCENARIO_ID: ${OFFLINE_SCENARIO_ID:-revenue_may_vs_april}
+      SCENARIOS_PATH: /app/evaluation/scenarios.yaml
+      TRACE_DIR: /app/artifacts/traces/ui
+      REPORT_DIR: /app/artifacts/reports/ui
+      GRADIO_SERVER_NAME: 0.0.0.0
+      GRADIO_SERVER_PORT: "7860"
+      GRADIO_USERNAME: ${GRADIO_USERNAME:-manager}
+      GRADIO_PASSWORD: ${GRADIO_PASSWORD:?Set GRADIO_PASSWORD in docker/.env}
+    ports:
+      - "${GRADIO_BIND_ADDRESS:-0.0.0.0}:${GRADIO_PORT:-7860}:7860"
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+      langfuse-lite:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:7860/', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  cli:
+    <<: *app-image
+    profiles: [tools]
+    command: ["python", "-m", "shop_agent.cli", "check-db"]
+    environment:
+      <<: *llm-environment
+      DB_BACKEND: postgresql
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_NAME: ${POSTGRES_DB:-shop_data}
+      DB_USER: ${POSTGRES_READER_USER:-shop_reader}
+      DB_PASSWORD: ${POSTGRES_READER_PASSWORD:?Set POSTGRES_READER_PASSWORD in docker/.env}
+      SCENARIOS_PATH: /app/evaluation/scenarios.yaml
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+      langfuse-lite:
+        condition: service_healthy
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+networks:
+  shop-net:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  langfuse_data:
+  agent_artifacts:
+  evaluation_reports:

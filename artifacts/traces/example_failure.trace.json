@@ -1,0 +1,176 @@
+{
+  "run_id": "example_failure",
+  "trace_id": "a7f190f88a3aae4fa61ba05cf754f866",
+  "name": "shop-data-agent",
+  "input": {
+    "query": "Посчитай заказы при постоянном таймауте БД."
+  },
+  "metadata": {
+    "configuration": "agent",
+    "mode": "offline"
+  },
+  "output": {
+    "status": "failed",
+    "summary": "Инструмент недоступен после повторов.",
+    "clarification_question": null,
+    "metrics": [],
+    "evidence_ids": [],
+    "limitations": [
+      "Постоянный таймаут БД"
+    ],
+    "report_path": "artifacts/reports/example_failure.md",
+    "error_code": "timeout"
+  },
+  "duration_ms": 1004.018,
+  "langfuse_enabled": true,
+  "observations": [
+    {
+      "observation_id": "obs_06fd609914d5",
+      "name": "planner.next_action",
+      "type": "generation",
+      "input": {
+        "query": "Посчитай заказы при постоянном таймауте БД.",
+        "steps": 0,
+        "max_steps": 12,
+        "remaining_tokens": 30000,
+        "recent_actions": [],
+        "evidence": []
+      },
+      "started_at": "2026-12-06T21:09:10.253959+00:00",
+      "output": {
+        "type": "call_tool",
+        "tool_name": "query_database",
+        "arguments": {
+          "sql": "SELECT COUNT(*) AS orders_count FROM orders",
+          "max_rows": 100
+        },
+        "rationale": "Получить детерминированные данные для smoke-проверки"
+      },
+      "duration_ms": 0.203,
+      "input_tokens": 0,
+      "output_tokens": 0
+    },
+    {
+      "observation_id": "obs_4758ee690b01",
+      "name": "query_database",
+      "type": "tool",
+      "input": {
+        "sql": "SELECT COUNT(*) AS orders_count FROM orders",
+        "max_rows": 100
+      },
+      "started_at": "2026-12-06T21:09:10.254214+00:00",
+      "level": "ERROR",
+      "error": "Имитированный постоянный таймаут",
+      "output": null,
+      "duration_ms": 2.744,
+      "input_tokens": 0,
+      "output_tokens": 0
+    },
+    {
+      "observation_id": "obs_2b7815c9f71c",
+      "name": "query_database",
+      "type": "tool",
+      "input": {
+        "sql": "SELECT COUNT(*) AS orders_count FROM orders",
+        "max_rows": 100
+      },
+      "started_at": "2026-12-06T21:09:10.287082+00:00",
+      "level": "ERROR",
+      "error": "Имитированный постоянный таймаут",
+      "output": null,
+      "duration_ms": 0.65,
+      "input_tokens": 0,
+      "output_tokens": 0
+    },
+    {
+      "observation_id": "obs_f4ae6f42e05f",
+      "name": "query_database",
+      "type": "tool",
+      "input": {
+        "sql": "SELECT COUNT(*) AS orders_count FROM orders",
+        "max_rows": 100
+      },
+      "started_at": "2026-12-06T21:09:10.347856+00:00",
+      "level": "ERROR",
+      "error": "Имитированный постоянный таймаут",
+      "output": null,
+      "duration_ms": 0.648,
+      "input_tokens": 0,
+      "output_tokens": 0
+    },
+    {
+      "observation_id": "obs_f5aae0535dbd",
+      "name": "planner.next_action",
+      "type": "generation",
+      "input": {
+        "query": "Посчитай заказы при постоянном таймауте БД.",
+        "steps": 1,
+        "max_steps": 12,
+        "remaining_tokens": 30000,
+        "recent_actions": [
+          {
+            "step": 1,
+            "action_type": "query_database:f10ea8ef0f2c508698af4fa6bfee7a66d2a9818881bff3be3a0d3511bdf3a555",
+            "rationale": "Получить детерминированные данные для smoke-проверки",
+            "tool_name": "query_database",
+            "arguments": {
+              "sql": "SELECT COUNT(*) AS orders_count FROM orders",
+              "max_rows": 100
+            },
+            "status": "error",
+            "error_code": "timeout",
+            "error_message": "Имитированный постоянный таймаут",
+            "started_at": "2026-12-06T21:09:10.254200+00:00",
+            "duration_ms": 2.779205000024376
+          },
+          {
+            "step": 1,
+            "action_type": "query_database:f10ea8ef0f2c508698af4fa6bfee7a66d2a9818881bff3be3a0d3511bdf3a555",
+            "rationale": "Получить детерминированные данные для smoke-проверки",
+            "tool_name": "query_database",
+            "arguments": {
+              "sql": "SELECT COUNT(*) AS orders_count FROM orders",
+              "max_rows": 100
+            },
+            "status": "error",
+            "error_code": "timeout",
+            "error_message": "Имитированный постоянный таймаут",
+            "started_at": "2026-12-06T21:09:10.287056+00:00",
+            "duration_ms": 0.6781009999485832
+          },
+          {
+            "step": 1,
+            "action_type": "query_database:f10ea8ef0f2c508698af4fa6bfee7a66d2a9818881bff3be3a0d3511bdf3a555",
+            "rationale": "Получить детерминированные данные для smoke-проверки",
+            "tool_name": "query_database",
+            "arguments": {
+              "sql": "SELECT COUNT(*) AS orders_count FROM orders",
+              "max_rows": 100
+            },
+            "status": "error",
+            "error_code": "timeout",
+            "error_message": "Имитированный постоянный таймаут",
+            "started_at": "2026-12-06T21:09:10.347823+00:00",
+            "duration_ms": 0.6796309999117511
+          }
+        ],
+        "evidence": []
+      },
+      "started_at": "2026-12-06T21:09:10.348549+00:00",
+      "output": {
+        "type": "finish",
+        "status": "failed",
+        "summary": "Инструмент недоступен после повторов.",
+        "metrics": [],
+        "evidence_ids": [],
+        "limitations": [
+          "Постоянный таймаут БД"
+        ],
+        "rationale": ""
+      },
+      "duration_ms": 0.275,
+      "input_tokens": 0,
+      "output_tokens": 0
+    }
+  ]
+}

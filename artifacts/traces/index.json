@@ -1,0 +1,35 @@
+{
+  "examples": [
+    {
+      "label": "success",
+      "scenario_id": "revenue_may_vs_april",
+      "run_id": "example_success",
+      "trace_id": "6de74eb0e6c0181d4435c94a5d768456",
+      "trace_path": "artifacts/traces/example_success.trace.json",
+      "status": "success",
+      "mode": "offline",
+      "langfuse_enabled": true
+    },
+    {
+      "label": "clarification",
+      "scenario_id": "ambiguity_missing_period",
+      "run_id": "example_clarification",
+      "trace_id": "ff25fce618d405f7858e5bcd626593be",
+      "trace_path": "artifacts/traces/example_clarification.trace.json",
+      "status": "needs_clarification",
+      "mode": "offline",
+      "langfuse_enabled": true
+    },
+    {
+      "label": "failure",
+      "scenario_id": "failure_persistent_timeout",
+      "run_id": "example_failure",
+      "trace_id": "a7f190f88a3aae4fa61ba05cf754f866",
+      "trace_path": "artifacts/traces/example_failure.trace.json",
+      "status": "failed",
+      "mode": "offline",
+      "langfuse_enabled": true
+    }
+  ],
+  "note": "Offline examples validate tracing mechanics, not LLM quality."
+}

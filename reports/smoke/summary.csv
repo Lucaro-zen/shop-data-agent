@@ -1,0 +1,3 @@
+configuration,runs,success_rate,controlled_completion_rate,constraint_compliance_rate,mean_steps,mean_tool_calls,mean_latency_ms,mean_total_tokens,error_action_rate
+agent,48,1.0,1.0,1.0,1.81,1.12,19.05,0.0,0.25
+baseline,48,0.6875,1.0,1.0,0.94,0.94,3.31,0.0,0.1875

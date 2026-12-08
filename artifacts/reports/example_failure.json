@@ -1,0 +1,14 @@
+{
+  "run_id": "example_failure",
+  "query": "Посчитай заказы при постоянном таймауте БД.",
+  "status": "failed",
+  "summary": "Инструмент недоступен после повторов.",
+  "clarification_question": null,
+  "metrics": [],
+  "evidence_ids": [],
+  "limitations": [
+    "Постоянный таймаут БД"
+  ],
+  "report_path": "artifacts/reports/example_failure.md",
+  "error_code": "timeout"
+}

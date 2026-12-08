@@ -1,0 +1,323 @@
+{
+  "run_id": "example_success",
+  "trace_id": "6de74eb0e6c0181d4435c94a5d768456",
+  "name": "shop-data-agent",
+  "input": {
+    "query": "Сравни выручку completed-заказов в мае 2025 с апрелём 2025. Рассчитай значения и процент изменения."
+  },
+  "metadata": {
+    "configuration": "agent",
+    "mode": "offline"
+  },
+  "output": {
+    "status": "success",
+    "summary": "Метрики рассчитаны по синтетической SQLite-базе; значения подтверждены SQL и расчётом.",
+    "clarification_question": null,
+    "metrics": [
+      {
+        "name": "previous_revenue",
+        "value": 246358.45,
+        "unit": ""
+      },
+      {
+        "name": "current_revenue",
+        "value": 127101.93,
+        "unit": ""
+      },
+      {
+        "name": "change_pct",
+        "value": -48.41,
+        "unit": "%"
+      }
+    ],
+    "evidence_ids": [
+      "ev_query_1e8ccd66a0",
+      "ev_calc_8be36cb5b2"
+    ],
+    "limitations": [
+      "Датасет синтетический; выводы не описывают реальный бизнес"
+    ],
+    "report_path": "artifacts/reports/example_success.md",
+    "error_code": null
+  },
+  "duration_ms": 28.975,
+  "langfuse_enabled": true,
+  "observations": [
+    {
+      "observation_id": "obs_e45e99fd6c8b",
+      "name": "planner.next_action",
+      "type": "generation",
+      "input": {
+        "query": "Сравни выручку completed-заказов в мае 2025 с апрелём 2025. Рассчитай значения и процент изменения.",
+        "steps": 0,
+        "max_steps": 12,
+        "remaining_tokens": 30000,
+        "recent_actions": [],
+        "evidence": []
+      },
+      "started_at": "2026-12-06T21:09:10.202771+00:00",
+      "output": {
+        "type": "call_tool",
+        "tool_name": "query_database",
+        "arguments": {
+          "sql": "WITH monthly AS (\n  SELECT strftime('%Y-%m', o.order_date) AS month,\n         ROUND(SUM(oi.quantity * oi.unit_price * (1 - oi.discount)), 2) AS revenue\n  FROM orders o\n  JOIN order_items oi ON oi.order_id = o.order_id\n  WHERE o.status = 'completed'\n    AND strftime('%Y-%m', o.order_date) IN ('2025-04', '2025-05')\n  GROUP BY month\n), pivot AS (\n  SELECT MAX(CASE WHEN month = '2025-04' THEN revenue END) AS previous_revenue,\n         MAX(CASE WHEN month = '2025-05' THEN revenue END) AS current_revenue\n  FROM monthly\n)\nSELECT previous_revenue, current_revenue,\n       ROUND((current_revenue - previous_revenue) * 100.0 / previous_revenue, 2) AS change_pct\nFROM pivot\n",
+          "max_rows": 100
+        },
+        "rationale": "Получить детерминированные данные для smoke-проверки"
+      },
+      "duration_ms": 0.392,
+      "input_tokens": 0,
+      "output_tokens": 0
+    },
+    {
+      "observation_id": "obs_13fabc106121",
+      "name": "query_database",
+      "type": "tool",
+      "input": {
+        "sql": "WITH monthly AS (\n  SELECT strftime('%Y-%m', o.order_date) AS month,\n         ROUND(SUM(oi.quantity * oi.unit_price * (1 - oi.discount)), 2) AS revenue\n  FROM orders o\n  JOIN order_items oi ON oi.order_id = o.order_id\n  WHERE o.status = 'completed'\n    AND strftime('%Y-%m', o.order_date) IN ('2025-04', '2025-05')\n  GROUP BY month\n), pivot AS (\n  SELECT MAX(CASE WHEN month = '2025-04' THEN revenue END) AS previous_revenue,\n         MAX(CASE WHEN month = '2025-05' THEN revenue END) AS current_revenue\n  FROM monthly\n)\nSELECT previous_revenue, current_revenue,\n       ROUND((current_revenue - previous_revenue) * 100.0 / previous_revenue, 2) AS change_pct\nFROM pivot\n",
+        "max_rows": 100
+      },
+      "started_at": "2026-12-06T21:09:10.203273+00:00",
+      "output": {
+        "status": "ok",
+        "result_id": "res_5537bea892b3",
+        "evidence_id": "ev_query_1e8ccd66a0",
+        "data": {
+          "columns": [
+            "previous_revenue",
+            "current_revenue",
+            "change_pct"
+          ],
+          "rows": [
+            {
+              "previous_revenue": 246358.45,
+              "current_revenue": 127101.93,
+              "change_pct": -48.41
+            }
+          ],
+          "row_count": 1,
+          "truncated": false,
+          "sql_sha256": "5f1004a29473fbda"
+        },
+        "warnings": []
+      },
+      "duration_ms": 6.88,
+      "input_tokens": 0,
+      "output_tokens": 0
+    },
+    {
+      "observation_id": "obs_89c25aeeccb7",
+      "name": "planner.next_action",
+      "type": "generation",
+      "input": {
+        "query": "Сравни выручку completed-заказов в мае 2025 с апрелём 2025. Рассчитай значения и процент изменения.",
+        "steps": 1,
+        "max_steps": 12,
+        "remaining_tokens": 30000,
+        "recent_actions": [
+          {
+            "step": 1,
+            "action_type": "query_database:bfb8f7ed26c57ac46ed82b47f7fd95bf15d15acee94a6ebf676442bc185af6e1",
+            "rationale": "Получить детерминированные данные для smoke-проверки",
+            "tool_name": "query_database",
+            "arguments": {
+              "sql": "WITH monthly AS (\n  SELECT strftime('%Y-%m', o.order_date) AS month,\n         ROUND(SUM(oi.quantity * oi.unit_price * (1 - oi.discount)), 2) AS revenue\n  FROM orders o\n  JOIN order_items oi ON oi.order_id = o.order_id\n  WHERE o.status = 'completed'\n    AND strftime('%Y-%m', o.order_date) IN ('2025-04', '2025-05')\n  GROUP BY month\n), pivot AS (\n  SELECT MAX(CASE WHEN month = '2025-04' THEN revenue END) AS previous_revenue,\n         MAX(CASE WHEN month = '2025-05' THEN revenue END) AS current_revenue\n  FROM monthly\n)\nSELECT previous_revenue, current_revenue,\n       ROUND((current_revenue - previous_revenue) * 100.0 / previous_revenue, 2) AS change_pct\nFROM pivot\n",
+              "max_rows": 100
+            },
+            "status": "ok",
+            "error_code": null,
+            "error_message": null,
+            "started_at": "2026-12-06T21:09:10.203246+00:00",
+            "duration_ms": 6.921413000100074
+          }
+        ],
+        "evidence": [
+          {
+            "evidence_id": "ev_query_1e8ccd66a0",
+            "tool": "query_database",
+            "result_id": "res_5537bea892b3",
+            "summary": "SQL: 1 строк, hash=5f1004a29473fbda",
+            "data": {
+              "columns": [
+                "previous_revenue",
+                "current_revenue",
+                "change_pct"
+              ],
+              "rows": [
+                {
+                  "previous_revenue": 246358.45,
+                  "current_revenue": 127101.93,
+                  "change_pct": -48.41
+                }
+              ],
+              "row_count": 1,
+              "truncated": false,
+              "sql_sha256": "5f1004a29473fbda"
+            },
+            "created_at": "2026-12-06T21:09:10.210189+00:00"
+          }
+        ]
+      },
+      "started_at": "2026-12-06T21:09:10.210229+00:00",
+      "output": {
+        "type": "call_tool",
+        "tool_name": "calculate_metrics",
+        "arguments": {
+          "result_id": "res_5537bea892b3",
+          "operation": "pct_change",
+          "current_column": "current_revenue",
+          "previous_column": "previous_revenue"
+        },
+        "rationale": "Независимо пересчитать процент изменения"
+      },
+      "duration_ms": 0.284,
+      "input_tokens": 0,
+      "output_tokens": 0
+    },
+    {
+      "observation_id": "obs_69504c704f67",
+      "name": "calculate_metrics",
+      "type": "tool",
+      "input": {
+        "result_id": "res_5537bea892b3",
+        "operation": "pct_change",
+        "current_column": "current_revenue",
+        "previous_column": "previous_revenue"
+      },
+      "started_at": "2026-12-06T21:09:10.210555+00:00",
+      "output": {
+        "status": "ok",
+        "result_id": "res_5537bea892b3",
+        "evidence_id": "ev_calc_8be36cb5b2",
+        "data": {
+          "operation": "pct_change",
+          "value": -48.407725,
+          "formula": "(127101.93 - 246358.45) / 246358.45 * 100 * 1.0",
+          "source_result_id": "res_5537bea892b3"
+        },
+        "warnings": []
+      },
+      "duration_ms": 0.217,
+      "input_tokens": 0,
+      "output_tokens": 0
+    },
+    {
+      "observation_id": "obs_5194f5d0dab2",
+      "name": "planner.next_action",
+      "type": "generation",
+      "input": {
+        "query": "Сравни выручку completed-заказов в мае 2025 с апрелём 2025. Рассчитай значения и процент изменения.",
+        "steps": 2,
+        "max_steps": 12,
+        "remaining_tokens": 30000,
+        "recent_actions": [
+          {
+            "step": 1,
+            "action_type": "query_database:bfb8f7ed26c57ac46ed82b47f7fd95bf15d15acee94a6ebf676442bc185af6e1",
+            "rationale": "Получить детерминированные данные для smoke-проверки",
+            "tool_name": "query_database",
+            "arguments": {
+              "sql": "WITH monthly AS (\n  SELECT strftime('%Y-%m', o.order_date) AS month,\n         ROUND(SUM(oi.quantity * oi.unit_price * (1 - oi.discount)), 2) AS revenue\n  FROM orders o\n  JOIN order_items oi ON oi.order_id = o.order_id\n  WHERE o.status = 'completed'\n    AND strftime('%Y-%m', o.order_date) IN ('2025-04', '2025-05')\n  GROUP BY month\n), pivot AS (\n  SELECT MAX(CASE WHEN month = '2025-04' THEN revenue END) AS previous_revenue,\n         MAX(CASE WHEN month = '2025-05' THEN revenue END) AS current_revenue\n  FROM monthly\n)\nSELECT previous_revenue, current_revenue,\n       ROUND((current_revenue - previous_revenue) * 100.0 / previous_revenue, 2) AS change_pct\nFROM pivot\n",
+              "max_rows": 100
+            },
+            "status": "ok",
+            "error_code": null,
+            "error_message": null,
+            "started_at": "2026-12-06T21:09:10.203246+00:00",
+            "duration_ms": 6.921413000100074
+          },
+          {
+            "step": 2,
+            "action_type": "calculate_metrics:32df81d7d04e9fd8850e8d37b30343c3c40845a86bde1d8eb23cbed485a043b6",
+            "rationale": "Независимо пересчитать процент изменения",
+            "tool_name": "calculate_metrics",
+            "arguments": {
+              "result_id": "res_5537bea892b3",
+              "operation": "pct_change",
+              "current_column": "current_revenue",
+              "previous_column": "previous_revenue"
+            },
+            "status": "ok",
+            "error_code": null,
+            "error_message": null,
+            "started_at": "2026-12-06T21:09:10.210541+00:00",
+            "duration_ms": 0.23160999990068376
+          }
+        ],
+        "evidence": [
+          {
+            "evidence_id": "ev_query_1e8ccd66a0",
+            "tool": "query_database",
+            "result_id": "res_5537bea892b3",
+            "summary": "SQL: 1 строк, hash=5f1004a29473fbda",
+            "data": {
+              "columns": [
+                "previous_revenue",
+                "current_revenue",
+                "change_pct"
+              ],
+              "rows": [
+                {
+                  "previous_revenue": 246358.45,
+                  "current_revenue": 127101.93,
+                  "change_pct": -48.41
+                }
+              ],
+              "row_count": 1,
+              "truncated": false,
+              "sql_sha256": "5f1004a29473fbda"
+            },
+            "created_at": "2026-12-06T21:09:10.210189+00:00"
+          },
+          {
+            "evidence_id": "ev_calc_8be36cb5b2",
+            "tool": "calculate_metrics",
+            "result_id": "res_5537bea892b3",
+            "summary": "Расчёт pct_change: -48.407725",
+            "data": {
+              "operation": "pct_change",
+              "value": -48.407725,
+              "formula": "(127101.93 - 246358.45) / 246358.45 * 100 * 1.0",
+              "source_result_id": "res_5537bea892b3"
+            },
+            "created_at": "2026-12-06T21:09:10.210783+00:00"
+          }
+        ]
+      },
+      "started_at": "2026-12-06T21:09:10.210811+00:00",
+      "output": {
+        "type": "finish",
+        "status": "success",
+        "summary": "Метрики рассчитаны по синтетической SQLite-базе; значения подтверждены SQL и расчётом.",
+        "metrics": [
+          {
+            "name": "previous_revenue",
+            "value": 246358.45,
+            "unit": ""
+          },
+          {
+            "name": "current_revenue",
+            "value": 127101.93,
+            "unit": ""
+          },
+          {
+            "name": "change_pct",
+            "value": -48.41,
+            "unit": "%"
+          }
+        ],
+        "evidence_ids": [
+          "ev_query_1e8ccd66a0",
+          "ev_calc_8be36cb5b2"
+        ],
+        "limitations": [
+          "Датасет синтетический; выводы не описывают реальный бизнес"
+        ],
+        "rationale": ""
+      },
+      "duration_ms": 0.273,
+      "input_tokens": 0,
+      "output_tokens": 0
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+trace id 6de74eb0e6c0181d4435c94a5d768456  ·  session example_success  ·  6 observations  ·  19ms
+└─ AGENT  shop-data-agent  19ms   700b1c0a436a02e0
+   ├─ GENERATION  planner.next_action  1ms   581f1557ceca4c68
+   ├─ TOOL  query_database  7ms   815ffeac490f0f6a
+   ├─ GENERATION  planner.next_action   9cb97e4a7293211a
+   ├─ GENERATION  planner.next_action  1ms   9cd1f29db3d8fa9e
+   └─ TOOL  calculate_metrics   d898d7ad17b62f9c
+trace id ff25fce618d405f7858e5bcd626593be  ·  session example_clarification  ·  2 observations  ·  1ms
+└─ AGENT  shop-data-agent  1ms   5d32c57cb9eb4e2d
+   └─ GENERATION  planner.next_action   2ee05327d5b1854f
+trace id a7f190f88a3aae4fa61ba05cf754f866  ·  session example_failure  ·  6 observations  ·  100ms  ·  3 errors
+└─ AGENT  shop-data-agent  100ms   754920bd0052fd2a
+   ├─ GENERATION  planner.next_action   2127f02e8bde79ee
+   ├─ TOOL  query_database  2ms  ERROR: Имитированный постоянный таймаут   dfc379b936dd7b2e
+   ├─ TOOL  query_database  ERROR: Имитированный постоянный таймаут   f1e72ad00a05b668
+   ├─ TOOL  query_database  1ms  ERROR: Имитированный постоянный таймаут   605df1b63f379f24
+   └─ GENERATION  planner.next_action   8077868727749033

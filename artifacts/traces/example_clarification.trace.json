@@ -1,0 +1,49 @@
+{
+  "run_id": "example_clarification",
+  "trace_id": "ff25fce618d405f7858e5bcd626593be",
+  "name": "shop-data-agent",
+  "input": {
+    "query": "Как изменилась выручка?"
+  },
+  "metadata": {
+    "configuration": "agent",
+    "mode": "offline"
+  },
+  "output": {
+    "status": "needs_clarification",
+    "summary": "В запросе недостаточно параметров для однозначного расчёта.",
+    "clarification_question": "Уточните период и точное определение бизнес-метрики.",
+    "metrics": [],
+    "evidence_ids": [],
+    "limitations": [],
+    "report_path": null,
+    "error_code": null
+  },
+  "duration_ms": 4.569,
+  "langfuse_enabled": true,
+  "observations": [
+    {
+      "observation_id": "obs_e05c72fb3518",
+      "name": "planner.next_action",
+      "type": "generation",
+      "input": {
+        "query": "Как изменилась выручка?",
+        "steps": 0,
+        "max_steps": 12,
+        "remaining_tokens": 30000,
+        "recent_actions": [],
+        "evidence": []
+      },
+      "started_at": "2026-12-06T21:09:10.241049+00:00",
+      "output": {
+        "type": "clarify",
+        "question": "Уточните период и точное определение бизнес-метрики.",
+        "reason": "В запросе недостаточно параметров для однозначного расчёта.",
+        "rationale": ""
+      },
+      "duration_ms": 0.234,
+      "input_tokens": 0,
+      "output_tokens": 0
+    }
+  ]
+}
